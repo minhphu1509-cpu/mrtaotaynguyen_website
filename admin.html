@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Mr Táo</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 250px; background: var(--primary-color); color: white; padding: 20px; position: fixed; height: 100%; top: 0; left: 0; }
+        .sidebar h2 { margin-bottom: 30px; font-size: 1.5rem; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 15px; }
+        .sidebar a { color: rgba(255,255,255,0.8); text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 1rem; transition: 0.3s; }
+        .sidebar a:hover, .sidebar a.active { color: white; font-weight: 600; }
+        .main-content { margin-left: 250px; padding: 30px; flex: 1; background: #f4f6f9; }
+        
+        /* Login Modal */
+        #loginModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .login-box { background: white; padding: 40px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; }
+        
+        /* Tables */
+        .data-table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-top: 20px; }
+        .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        .data-table th { background: #f8f9fa; font-weight: 600; color: #333; }
+        .action-btn { padding: 5px 10px; border-radius: 4px; border: none; cursor: pointer; color: white; }
+        .btn-edit { background: var(--secondary-color); }
+        .btn-delete { background: #e53935; }
+
+        /* Form Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.open { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 8px; width: 500px; max-width: 90%; }
+    </style>
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div id="loginModal">
+        <div class="login-box">
+            <h2>Đăng Nhập Admin</h2>
+            <p class="mb-2">Vui lòng đăng nhập để tiếp tục</p>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <input type="text" id="username" placeholder="Username (admin)" required style="width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="password" placeholder="Password (admin)" required style="width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Interface -->
+    <div class="admin-layout" id="adminLayout" style="display:none;">
+        <aside class="sidebar">
+            <h2>Mr Táo Admin</h2>
+            <ul>
+                <li><a href="#" class="active" onclick="switchTab('products')"><i class="fas fa-box"></i> Sản Phẩm</a></li>
+                <li><a href="#" onclick="switchTab('orders')"><i class="fas fa-shopping-cart"></i> Đơn Hàng</a></li>
+                <li><a href="#" onclick="switchTab('contacts')"><i class="fas fa-envelope"></i> Liên Hệ</a></li>
+                <li><a href="index.html"><i class="fas fa-sign-out-alt"></i> Về Trang Chủ</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <!-- Products Tab -->
+            <div id="tab-products">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h1>Quản Lý Sản Phẩm</h1>
+                    <button class="btn btn-primary" onclick="openProductModal()">+ Thêm Sản Phẩm</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Hình ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Giá</th>
+                            <th>Danh mục</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody">
+                        <!-- JS populates this -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Contacts Tab (Placeholder) -->
+            <div id="tab-contacts" style="display:none;">
+                <h1>Danh Sách Liên Hệ</h1>
+                <p>Tính năng đang phát triển...</p>
+            </div>
+             <!-- Orders Tab (Placeholder) -->
+             <div id="tab-orders" style="display:none;">
+                <h1>Đơn Hàng Mới</h1>
+                <p>Tính năng đang phát triển...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Thêm Sản Phẩm</h3>
+            <form id="productForm">
+                <input type="hidden" id="pId">
+                <div class="form-group">
+                    <label>Tên sản phẩm</label>
+                    <input type="text" id="pName" required>
+                </div>
+                <div class="form-group">
+                    <label>Giá (VNĐ)</label>
+                    <input type="number" id="pPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>Danh mục (coffee, honey, nuts, gift)</label>
+                    <select id="pCategory">
+                        <option value="coffee">Cà phê</option>
+                        <option value="honey">Mật ong</option>
+                        <option value="nuts">Hạt dinh dưỡng</option>
+                        <option value="gift">Quà tặng</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>URL Hình ảnh</label>
+                    <input type="text" id="pImage" placeholder="https://..." required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Lưu lại</button>
+                    <button type="button" class="btn btn-outline" onclick="closeProductModal()">Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
